@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uma Surpresa Para Você ❤️</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400&display=swap');
+
+        :root {
+            --neon-pink: #ff00ff; /* Cor do neon */
+            --dark-bg: #121212; /* Fundo escuro */
+            --light-text: #f0f0f0;
+            --box-bg: #1e1e1e; /* Fundo da caixa de conteúdo */
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--dark-bg);
+            color: var(--light-text);
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden; /* Esconde a barra de rolagem */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            cursor: pointer; /* Indica que a tela é clicável */
+        }
+
+        /* Container para os corações flutuantes */
+        #heart-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none; /* Permite clicar "através" dos corações */
+            z-index: 0; /* Fica atrás do conteúdo */
+            overflow: hidden;
+        }
+
+        /* Estilo do coração SVG que será animado */
+        .heart-svg {
+            position: absolute;
+            animation: floatUp 10s ease-in forwards;
+            opacity: 0;
+            will-change: transform, opacity;
+        }
+
+        /* A "forma" do coração (o <path> dentro do SVG) */
+        .heart-path {
+            fill: none; /* Sem preenchimento, como pedido */
+            stroke: var(--neon-pink); /* Borda rosa neon */
+            stroke-width: 5; /* Espessura da borda */
+            /* O filtro de "glow" neon */
+            filter: drop-shadow(0 0 5px var(--neon-pink)) 
+                    drop-shadow(0 0 15px var(--neon-pink));
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(100vh) scale(0.1);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+                transform: translateY(90vh) scale(0.6);
+            }
+            100% {
+                transform: translateY(-10vh) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        /* ----- Conteúdo Principal ----- */
+
+        #content-box {
+            position: relative;
+            z-index: 1; /* Fica na frente dos corações */
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        .content-section {
+            background-color: var(--box-bg);
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid #333;
+            box-shadow: 0 0 30px rgba(255, 0, 255, 0.15); /* Glow sutil na caixa */
+            opacity: 0;
+            transform: scale(0.9);
+            transition: opacity 1s ease-out, transform 1s ease-out;
+        }
+
+        .content-section.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .hidden {
+            display: none; /* Usado pelo JS para esconder seções */
+        }
+
+        .content-section img {
+            max-width: 100%;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border: 2px solid var(--neon-pink);
+            box-shadow: 0 0 15px rgba(255, 0, 255, 0.3);
+        }
+
+        .content-section h1 {
+            font-family: 'Dancing Script', cursive;
+            color: var(--neon-pink);
+            font-size: 3em;
+            margin: 0 0 15px 0;
+            text-shadow: 0 0 10px var(--neon-pink);
+        }
+
+        .content-section p {
+            font-size: 1.1em;
+            line-height: 1.6;
+            font-weight: 300;
+        }
+        
+        /* Instrução de clique */
+        #click-prompt {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #888;
+            font-size: 0.9em;
+            animation: pulse 2s infinite;
+            z-index: 2;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <svg style="position: absolute; width: 0; height: 0;" aria-hidden="true">
+        <defs>
+            <path id="heart-shape" d="M50 16.22C27 8.5 0 28.3 0 48.9c0 20.7 21.5 37.5 50 65c28.5-27.5 50-44.3 50-65C100 28.3 73 8.5 50 16.22z"/>
+        </defs>
+    </svg>
+
+    <div id="heart-container"></div>
+
+    <main id="content-box">
+        <section id="section1" class="content-section">
+            <img src="https://via.placeholder.com/400x300/333/FF00FF?text=Nossa+Foto+Aqui" alt="Nossa Foto">
+            <h1>Para você...</h1>
+            <p>Eu só queria um momentinho para te lembrar o quanto você é especial para mim. Cada dia ao seu lado é uma nova descoberta.</p>
+        </section>
+
+        <section id="section2" class="content-section hidden">
+            <img src="https://via.placeholder.com/400x300/555/FF00FF?text=Outra+Foto+Nossa" alt="Nós Dois">
+            <h1>Eu Te Amo!</h1>
+            <p>Mais do que palavras podem dizer. Você mudou meu mundo.</p>
+        </section>
+    </main>
+
+    <div id="click-prompt">(Clique para continuar)</div>
+
+    <script>
+        const heartContainer = document.getElementById('heart-container');
+        const sections = [
+            document.getElementById('section1'),
+            document.getElementById('section2')
+        ];
+        const clickPrompt = document.getElementById('click-prompt');
+        let currentStep = 0;
+
+        // Função para criar um coração SVG
+        function createHeart() {
+            // Cria o elemento SVG
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            // Cria o elemento <use> para reutilizar a forma do coração
+            const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+            
+            // Aponta o <use> para a definição do coração (#heart-shape)
+            use.setAttributeNS('http://www.w3.org/1999/xlink', 'href', '#heart-shape');
+            use.classList.add('heart-path');
+            
+            svg.appendChild(use);
+            svg.classList.add('heart-svg');
+
+            // Define um tamanho e viewBox para o SVG
+            const size = Math.random() * 30 + 20; // Tamanho entre 20px e 50px
+            svg.setAttribute('width', size);
+            svg.setAttribute('height', size);
+            svg.setAttribute('viewBox', '0 0 100 115'); // ViewBox do <path>
+            
+            // Posição e animação
+            svg.style.left = `${Math.random() * 100}vw`; // Posição horizontal aleatória
+            svg.style.animationDuration = `${Math.random() * 5 + 5}s`; // Duração de 5s a 10s
+            
+            heartContainer.appendChild(svg);
+
+            // Remove o coração do DOM quando a animação terminar
+            svg.addEventListener('animationend', () => {
+                svg.remove();
+            });
+        }
+
+        // Função para iniciar uma "explosão" de corações
+        function startHeartBurst(count, interval) {
+            let created = 0;
+            const heartInterval = setInterval(() => {
+                if (created >= count) {
+                    clearInterval(heartInterval);
+                    return;
+                }
+                createHeart();
+                created++;
+            }, interval);
+        }
+
+        // Função para mostrar a seção correta
+        function showSection(index) {
+            sections.forEach((section, i) => {
+                if (i === index) {
+                    section.classList.remove('hidden');
+                    // Um pequeno delay para a transição CSS funcionar
+                    setTimeout(() => section.classList.add('active'), 50);
+                } else {
+                    section.classList.remove('active');
+                    section.classList.add('hidden');
+                }
+            });
+        }
+
+        // Função principal que controla a sequência
+        function nextStep() {
+            currentStep++;
+
+            if (currentStep === 1) {
+                // Mostra a segunda seção
+                showSection(1);
+                // Inicia a segunda explosão de corações
+                startHeartBurst(50, 100); // Mais corações!
+                clickPrompt.textContent = "(❤️)"; // Muda o texto do prompt
+                
+                // Opcional: fazer o prompt desaparecer
+                setTimeout(() => clickPrompt.style.opacity = '0', 1000);
+            } else if (currentStep > 1) {
+                // Se clicar de novo, faz chover corações
+                startHeartBurst(30, 50);
+            }
+        }
+
+        // --- Início da Surpresa ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Mostra a primeira seção
+            showSection(0);
+            // Inicia a primeira leva de corações
+            startHeartBurst(30, 200);
+
+            // Adiciona o listener para o clique
+            document.body.addEventListener('click', nextStep);
+        });
+    </script>
+</body>
+</html>
